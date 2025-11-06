@@ -40,7 +40,7 @@ Instead of swapping entire events, users swap **only the dates and times**:
 
 ---
 
-## 🎨 Design Choices
+##  Design Choices
 
 ### 1. **Date-Only Swapping (Not Event Ownership)**
 **Choice:** When a swap is accepted, only `startTime` and `endTime` are exchanged between events.
@@ -84,7 +84,7 @@ Instead of swapping entire events, users swap **only the dates and times**:
 
 ---
 
-## 🚀 Setup Instructions
+##  Setup Instructions
 
 ### Prerequisites
 - **Node.js** v18 or higher
@@ -187,7 +187,7 @@ VITE v5.x.x  ready in XXX ms
 
 ---
 
-## 📡 API Endpoints
+##  API Endpoints
 
 ### Base URL
 ```
@@ -547,7 +547,7 @@ All endpoints return standard error responses:
 
 ---
 
-## 📖 Usage Guide
+##  Usage Guide
 
 ### Testing the Full Swap Flow
 
@@ -585,7 +585,7 @@ All endpoints return standard error responses:
 
 ---
 
-## 🤔 Assumptions & Challenges
+##  Assumptions & Challenges
 
 ### Assumptions Made
 
@@ -737,7 +737,7 @@ taskkill /PID <PID> /F
 
 ---
 
-## 🛠️ Technology Stack
+##  Technology Stack
 
 ### Backend
 - **Runtime:** Node.js v18+
