@@ -3,14 +3,12 @@ import type { AxiosInstance } from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// Convert a datetime-local value (e.g. "2025-11-06T15:14") to an ISO string with timezone.
-// If the value is already an ISO-compatible string, Date will parse it and toISOString() will
-// normalize it to UTC. Returns the ISO string or the original value if empty/undefined.
+
 function toIsoIfNeeded(value?: string): string | undefined {
   if (!value) return value;
   const d = new Date(value);
   if (isNaN(d.getTime())) {
-    // Let the server handle invalid formatting; return original so validation can trigger.
+   
     return value;
   }
   return d.toISOString();
@@ -27,7 +25,7 @@ class ApiService {
       }
     });
 
-    // Add token to requests if available
+    
     this.api.interceptors.request.use((config) => {
       const token = localStorage.getItem('token');
       if (token) {
@@ -36,7 +34,7 @@ class ApiService {
       return config;
     });
 
-    // Handle 401 errors (token expired/invalid)
+    
     this.api.interceptors.response.use(
       (response) => response,
       (error) => {
@@ -50,7 +48,7 @@ class ApiService {
     );
   }
 
-  // Auth
+  
   async signup(name: string, email: string, password: string) {
     const response = await this.api.post('/auth/signup', { name, email, password });
     return response.data;
@@ -61,7 +59,7 @@ class ApiService {
     return response.data;
   }
 
-  // Events
+  
   async getEvents() {
     const response = await this.api.get('/events');
     return response.data;
@@ -96,7 +94,7 @@ class ApiService {
     return response.data;
   }
 
-  // Swap
+  
   async getSwappableSlots() {
     const response = await this.api.get('/swappable-slots');
     return response.data;

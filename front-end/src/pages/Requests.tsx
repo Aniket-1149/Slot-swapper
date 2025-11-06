@@ -9,6 +9,7 @@ const Requests: React.FC = () => {
   const [incoming, setIncoming] = useState<SwapRequest[]>([]);
   const [outgoing, setOutgoing] = useState<SwapRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [respondingToId, setRespondingToId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchRequests();
@@ -27,6 +28,9 @@ const Requests: React.FC = () => {
   };
 
   const handleRespond = async (requestId: string, accept: boolean) => {
+    if (respondingToId) return; // Prevent multiple responses at once
+    
+    setRespondingToId(requestId);
     try {
       await api.respondToSwapRequest(requestId, accept);
       alert(accept ? 'Swap accepted! Your calendars have been updated.' : 'Swap rejected.');
@@ -34,6 +38,8 @@ const Requests: React.FC = () => {
       // Optionally, notify the user to refresh their calendar
     } catch (error: any) {
       alert(error.response?.data?.error || 'Failed to respond to request');
+    } finally {
+      setRespondingToId(null);
     }
   };
 
@@ -93,15 +99,17 @@ const Requests: React.FC = () => {
                       <div className="flex gap-3">
                         <button
                           onClick={() => handleRespond(request._id, true)}
-                          className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors"
+                          disabled={respondingToId === request._id}
+                          className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors"
                         >
-                          Accept
+                          {respondingToId === request._id ? 'Accepting...' : 'Accept'}
                         </button>
                         <button
                           onClick={() => handleRespond(request._id, false)}
-                          className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors"
+                          disabled={respondingToId === request._id}
+                          className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors"
                         >
-                          Reject
+                          {respondingToId === request._id ? 'Rejecting...' : 'Reject'}
                         </button>
                       </div>
                     </div>

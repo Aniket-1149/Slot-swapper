@@ -47,14 +47,14 @@ export const createSwapRequest = async (req: AuthRequest, res: Response): Promis
   try {
     const { mySlotId, theirSlotId } = swapRequestSchema.parse(req.body);
 
-    // Validate ObjectIds
+    
     if (!mongoose.Types.ObjectId.isValid(mySlotId) || !mongoose.Types.ObjectId.isValid(theirSlotId)) {
       await session.abortTransaction();
       res.status(400).json({ error: 'Invalid slot IDs' });
       return;
     }
 
-    // Find and verify both slots
+   
     const mySlot = await Event.findOne({ _id: mySlotId, userId: req.userId }).session(session);
     const theirSlot = await Event.findById(theirSlotId).session(session);
 
@@ -64,28 +64,28 @@ export const createSwapRequest = async (req: AuthRequest, res: Response): Promis
       return;
     }
 
-    // Verify the requester owns their slot
+    
     if (mySlot.userId.toString() !== req.userId) {
       await session.abortTransaction();
       res.status(403).json({ error: 'You do not own the offered slot' });
       return;
     }
 
-    // Verify both slots are SWAPPABLE
+    
     if (mySlot.status !== EventStatus.SWAPPABLE || theirSlot.status !== EventStatus.SWAPPABLE) {
       await session.abortTransaction();
       res.status(400).json({ error: 'Both slots must be swappable' });
       return;
     }
 
-    // Verify not trying to swap with themselves
+    
     if (mySlot.userId.toString() === theirSlot.userId.toString()) {
       await session.abortTransaction();
       res.status(400).json({ error: 'Cannot swap with yourself' });
       return;
     }
 
-    // Create swap request
+    
     const swapRequest = await SwapRequest.create([{
       requesterId: req.userId,
       requesterSlotId: mySlotId,
@@ -94,7 +94,7 @@ export const createSwapRequest = async (req: AuthRequest, res: Response): Promis
       status: SwapRequestStatus.PENDING
     }], { session });
 
-    // Update both slots to SWAP_PENDING
+    
     mySlot.status = EventStatus.SWAP_PENDING;
     theirSlot.status = EventStatus.SWAP_PENDING;
 
@@ -103,7 +103,7 @@ export const createSwapRequest = async (req: AuthRequest, res: Response): Promis
 
     await session.commitTransaction();
 
-    // Populate the swap request for response
+    
     const populatedRequest = await SwapRequest.findById(swapRequest[0]._id)
       .populate('requesterId', 'name email')
       .populate('targetUserId', 'name email')
@@ -137,14 +137,14 @@ export const respondToSwapRequest = async (req: AuthRequest, res: Response): Pro
     const { requestId } = req.params;
     const { accept } = swapResponseSchema.parse(req.body);
 
-    // Validate ObjectId
+    
     if (!mongoose.Types.ObjectId.isValid(requestId)) {
       await session.abortTransaction();
       res.status(400).json({ error: 'Invalid request ID' });
       return;
     }
 
-    // Find swap request
+    
     const swapRequest = await SwapRequest.findById(requestId).session(session);
     if (!swapRequest) {
       await session.abortTransaction();
@@ -152,21 +152,21 @@ export const respondToSwapRequest = async (req: AuthRequest, res: Response): Pro
       return;
     }
 
-    // Verify the user is the target (recipient) of the swap request
+    
     if (swapRequest.targetUserId.toString() !== req.userId) {
       await session.abortTransaction();
       res.status(403).json({ error: 'You are not authorized to respond to this request' });
       return;
     }
 
-    // Verify the request is still pending
+    
     if (swapRequest.status !== SwapRequestStatus.PENDING) {
       await session.abortTransaction();
       res.status(400).json({ error: 'This swap request has already been processed' });
       return;
     }
 
-    // Find both slots
+    
     const requesterSlot = await Event.findById(swapRequest.requesterSlotId).session(session);
     const targetSlot = await Event.findById(swapRequest.targetSlotId).session(session);
 
@@ -177,8 +177,7 @@ export const respondToSwapRequest = async (req: AuthRequest, res: Response): Pro
     }
 
     if (accept) {
-      // ACCEPT: Swap the datetime slots (not the events themselves)
-      // Exchange start and end times between the two events
+     
       const tempStartTime = requesterSlot.startTime;
       const tempEndTime = requesterSlot.endTime;
       
@@ -188,20 +187,20 @@ export const respondToSwapRequest = async (req: AuthRequest, res: Response): Pro
       targetSlot.startTime = tempStartTime;
       targetSlot.endTime = tempEndTime;
 
-      // Keep both events SWAPPABLE so users can revert or make another swap
+     
       requesterSlot.status = EventStatus.SWAPPABLE;
       targetSlot.status = EventStatus.SWAPPABLE;
 
       swapRequest.status = SwapRequestStatus.ACCEPTED;
     } else {
-      // REJECT: Set both slots back to SWAPPABLE
+      
       requesterSlot.status = EventStatus.SWAPPABLE;
       targetSlot.status = EventStatus.SWAPPABLE;
 
       swapRequest.status = SwapRequestStatus.REJECTED;
     }
 
-    // Save all changes
+    
     swapRequest.updatedAt = new Date();
     await swapRequest.save({ session });
     await requesterSlot.save({ session });
@@ -209,7 +208,7 @@ export const respondToSwapRequest = async (req: AuthRequest, res: Response): Pro
 
     await session.commitTransaction();
 
-    // Populate the swap request for response
+    
     const populatedRequest = await SwapRequest.findById(swapRequest._id)
       .populate('requesterId', 'name email')
       .populate('targetUserId', 'name email')
@@ -235,7 +234,7 @@ export const respondToSwapRequest = async (req: AuthRequest, res: Response): Pro
  */
 export const getSwapRequests = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    // Incoming: where user is the target
+   
     const incoming = await SwapRequest.find({
       targetUserId: req.userId,
       status: SwapRequestStatus.PENDING
@@ -245,7 +244,7 @@ export const getSwapRequests = async (req: AuthRequest, res: Response): Promise<
       .populate('targetSlotId')
       .sort({ createdAt: -1 });
 
-    // Outgoing: where user is the requester
+   
     const outgoing = await SwapRequest.find({
       requesterId: req.userId,
       status: SwapRequestStatus.PENDING

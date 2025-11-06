@@ -11,6 +11,7 @@ const Marketplace: React.FC = () => {
   const [mySwappableSlots, setMySwappableSlots] = useState<Event[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isCreatingSwap, setIsCreatingSwap] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -32,6 +33,9 @@ const Marketplace: React.FC = () => {
   };
 
   const handleRequestSwap = async (mySlotId: string, theirSlotId: string) => {
+    if (isCreatingSwap) return; // Prevent double submission
+    
+    setIsCreatingSwap(true);
     try {
       await api.createSwapRequest(mySlotId, theirSlotId);
       alert('Swap request sent successfully!');
@@ -39,6 +43,8 @@ const Marketplace: React.FC = () => {
       await fetchData();
     } catch (error: any) {
       alert(error.response?.data?.error || 'Failed to send swap request');
+    } finally {
+      setIsCreatingSwap(false);
     }
   };
 
@@ -111,8 +117,10 @@ const Marketplace: React.FC = () => {
                 {mySwappableSlots.map((slot) => (
                   <div
                     key={slot._id}
-                    onClick={() => handleRequestSwap(slot._id, selectedSlot._id)}
-                    className="p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border-2 border-transparent hover:border-blue-500 cursor-pointer transition-all"
+                    onClick={() => !isCreatingSwap && handleRequestSwap(slot._id, selectedSlot._id)}
+                    className={`p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border-2 border-transparent hover:border-blue-500 cursor-pointer transition-all ${
+                      isCreatingSwap ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                   >
                     <h4 className="font-semibold text-gray-800">{slot.title}</h4>
                     <p className="text-sm text-gray-600">{format(new Date(slot.startTime), 'PPP p')}</p>
@@ -122,9 +130,10 @@ const Marketplace: React.FC = () => {
 
               <button
                 onClick={() => setSelectedSlot(null)}
-                className="w-full px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors"
+                disabled={isCreatingSwap}
+                className="w-full px-4 py-2 bg-gray-500 hover:bg-gray-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
               >
-                Cancel
+                {isCreatingSwap ? 'Sending Request...' : 'Cancel'}
               </button>
             </div>
           </div>

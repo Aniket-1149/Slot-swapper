@@ -12,6 +12,9 @@ const Dashboard: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [updatingEventId, setUpdatingEventId] = useState<string | null>(null);
+  const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
   const [newEvent, setNewEvent] = useState<{
     title: string;
     startTime: string;
@@ -41,6 +44,9 @@ const Dashboard: React.FC = () => {
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCreating) return; 
+    
+    setIsCreating(true);
     try {
       await api.createEvent(newEvent);
       setShowCreateModal(false);
@@ -48,25 +54,37 @@ const Dashboard: React.FC = () => {
       await fetchEvents();
     } catch (error: any) {
       alert(error.response?.data?.error || 'Failed to create event');
+    } finally {
+      setIsCreating(false);
     }
   };
 
   const handleUpdateStatus = async (eventId: string, newStatus: EventStatus) => {
+    if (updatingEventId) return; 
+    
+    setUpdatingEventId(eventId);
     try {
       await api.updateEvent(eventId, { status: newStatus });
       await fetchEvents();
     } catch (error: any) {
       alert(error.response?.data?.error || 'Failed to update event');
+    } finally {
+      setUpdatingEventId(null);
     }
   };
 
   const handleDeleteEvent = async (eventId: string) => {
+    if (deletingEventId) return; 
+    
     if (window.confirm('Are you sure you want to delete this event?')) {
+      setDeletingEventId(eventId);
       try {
         await api.deleteEvent(eventId);
         await fetchEvents();
       } catch (error: any) {
         alert(error.response?.data?.error || 'Failed to delete event');
+      } finally {
+        setDeletingEventId(null);
       }
     }
   };
@@ -142,25 +160,28 @@ const Dashboard: React.FC = () => {
                   {event.status === EventStatus.BUSY && (
                     <button
                       onClick={() => handleUpdateStatus(event._id, EventStatus.SWAPPABLE)}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded transition-colors"
+                      disabled={updatingEventId === event._id}
+                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white text-sm font-medium rounded transition-colors"
                     >
-                      Make Swappable
+                      {updatingEventId === event._id ? 'Updating...' : 'Make Swappable'}
                     </button>
                   )}
                   {event.status === EventStatus.SWAPPABLE && (
                     <button
                       onClick={() => handleUpdateStatus(event._id, EventStatus.BUSY)}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded transition-colors"
+                      disabled={updatingEventId === event._id}
+                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white text-sm font-medium rounded transition-colors"
                     >
-                      Mark as Busy
+                      {updatingEventId === event._id ? 'Updating...' : 'Mark as Busy'}
                     </button>
                   )}
                   {event.status !== EventStatus.SWAP_PENDING && (
                     <button
                       onClick={() => handleDeleteEvent(event._id)}
-                      className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded transition-colors"
+                      disabled={deletingEventId === event._id}
+                      className="px-3 py-1.5 bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed text-white text-sm font-medium rounded transition-colors"
                     >
-                      Delete
+                      {deletingEventId === event._id ? 'Deleting...' : 'Delete'}
                     </button>
                   )}
                 </div>
@@ -220,15 +241,17 @@ const Dashboard: React.FC = () => {
                   <button 
                     type="button" 
                     onClick={() => setShowCreateModal(false)}
-                    className="flex-1 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors"
+                    disabled={isCreating}
+                    className="flex-1 px-4 py-2 bg-gray-500 hover:bg-gray-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit"
-                    className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
+                    disabled={isCreating}
+                    className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
                   >
-                    Create Event
+                    {isCreating ? 'Creating...' : 'Create Event'}
                   </button>
                 </div>
               </form>
