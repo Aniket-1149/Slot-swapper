@@ -110,9 +110,21 @@ npm install
 Create a `.env` file in the `backend/` directory:
 
 ```env
+# MongoDB Atlas Connection
 MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/slotswapper?retryWrites=true&w=majority
+
+# JWT Secret
 JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+
+# Server Configuration
 PORT=5000
+NODE_ENV=development
+
+# Frontend URL (for CORS)
+FRONTEND_URL=http://localhost:5173
+
+# Backend URL (for reference)
+BACKEND_URL=http://localhost:5000
 ```
 
 **Important Notes:**
@@ -161,7 +173,11 @@ npm install
 Create a `.env` file in the `front-end/` directory:
 
 ```env
+# Backend API URL
 VITE_API_URL=http://localhost:5000/api
+
+# Frontend URL (for reference)
+VITE_FRONTEND_URL=http://localhost:5173
 ```
 
 #### 3.3 Start Frontend Development Server
@@ -774,7 +790,6 @@ taskkill /PID <PID> /F
 **Current Implementation (Development):**
 - JWT in localStorage
 - No rate limiting
-- CORS: `*` (allow all origins)
 - No HTTPS enforcement
 
 **Production Recommendations:**

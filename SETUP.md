@@ -136,34 +136,31 @@ Both users should now see their calendars updated:
 
 ## Key Features Implemented
 
-✅ **User Authentication**
+**User Authentication**
 - JWT-based authentication
 - Signup and login endpoints
 - Protected routes
 
-✅ **Calendar Management**
+ **Calendar Management**
 - Create, read, update, delete events
 - Mark events as BUSY, SWAPPABLE, or SWAP_PENDING
 - Time validation
 
-✅ **Swap Logic** (The Core Feature)
+**Swap Logic** (The Core Feature)
 - Browse swappable slots from other users
 - Create swap requests with validation
 - Accept/reject swap requests
 - Atomic slot ownership transfer using MongoDB transactions
 - Automatic status updates (SWAPPABLE → SWAP_PENDING → BUSY)
 
-✅ **Frontend UI**
+**Frontend UI**
 - Responsive design
 - Real-time state updates after swaps
 - Separate views for calendar, marketplace, and requests
 - Modal-based event creation
 - Inline status toggling
 
-✅ **Docker Support**
-- Complete docker-compose setup
-- One-command deployment
-- Isolated services
+
 
 ## Important Notes
 
